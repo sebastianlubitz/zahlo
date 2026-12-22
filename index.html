@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Mathe-Übungs-App für Kinder: Rechenart und Zahlenraum wählen und das Rechenmonster Zahlo mit richtigen Ergebnissen füttern.">
+<meta name="description" content="Mathe-Übungs-App für Kinder: Rechenart und Zahlenraum wählen und Zahlo mit richtigen Ergebnissen füttern.">
 <style>
 :root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 body { margin: 0; font: 14px system-ui, sans-serif; }
 img { max-width: 100%; }
 [hidden] { display: none !important; }
 </style>
-<title>Rechenmonster Zahlo</title>
+<title>Zahlo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap">
@@ -500,7 +500,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible {
 <main class="wrap">
   <header class="top">
     <div class="brand">
-      <h1>Rechen<span>monster</span> Zahlo</h1>
+      <h1><span>Zahlo</span></h1>
       <p>Zahlo frisst nur richtige Ergebnisse.</p>
     </div>
     <div class="toggles">
@@ -1285,17 +1285,65 @@ button:focus-visible, input:focus-visible, summary:focus-visible {
   }
 
   // ---------- Sprüche ----------
+  // Gereimte Komplimente. Jede Liste wird gemischt und erst wiederholt, wenn alle Sprüche einmal dran waren.
   var YAY = [
-    ["Mampf! Richtig!", "Lecker, das war genau die richtige Zahl."],
-    ["Du Rechen-Rakete!", "Zack, richtig."],
-    ["Volltreffer!", "Zahlo tanzt vor Freude."],
-    ["Mathe-Magie!", "Wie hast du das so schnell gemacht?"],
-    ["Richtig! High five!", "Meine Hand ist ein bisschen glibberig, sorry."],
-    ["Superschlau!", "Mein Bauch sagt: Mehr davon!"],
-    ["Das sitzt!", "Richtig gerechnet."],
-    ["Jippie!", "Das schmeckt nach Erdbeer-Zahlen."],
-    ["Hammer!", "Ich mach gleich einen Salto."]
+    ["Du rechnest wie der Blitz,", "und das ist echt kein Witz!"],
+    ["Mampf! Das war lecker und richtig,", "du bist für mich unglaublich wichtig!"],
+    ["Du bist so schlau, das sag ich dir,", "klüger als jedes Rechentier!"],
+    ["Richtig! Ich bin ganz platt,", "du rechnest mich pappsatt!"],
+    ["Hurra, hurra, die Zahl ist da,", "du bist ein Mathe-Superstar!"],
+    ["Du bist ein echtes Rechen-Ass,", "mit dir macht Mathe richtig Spaß!"],
+    ["Volltreffer! Ich bin ganz begeistert,", "wie du jede Aufgabe meisterst!"],
+    ["Lecker, lecker, Zahlensuppe,", "du bist die Allerbeste in der Truppe!"],
+    ["Richtig! Ich schlag 'nen Purzelbaum,", "so gut zu rechnen, das glaubt man kaum!"],
+    ["Du bist schlau wie eine Eule,", "ich tanz vor Freude um die Säule!"],
+    ["Mmmh, die Zahl schmeckt nach Vanille,", "du bist so klug, ich brauch 'ne Brille!"],
+    ["Du rechnest schneller als ein Hase,", "mir wackelt vor Staunen die Nase!"],
+    ["Wow, du bist ein Mathe-Held,", "der klügste Kopf der ganzen Welt!"],
+    ["Mein Bauch, der jubelt laut: Hurra!", "Du rechnest wunderbar, na klar!"],
+    ["Richtig! Das ist ja der Hammer,", "ich hüpf vor Freude durch die Kammer!"],
+    ["Du kluge Zahlenzauberin,", "bei dir hat jede Rechnung Sinn!"],
+    ["Juhu! Das hast du fein gemacht,", "ich hab vor Freude laut gelacht!"],
+    ["Mampf, schmatz, ich bin so froh,", "du rechnest super, sagt Zahlo!"],
+    ["Du hast Grips für zehn Kamele,", "das freut mich bis in meine Seele!"],
+    ["Richtig, ganz genau,", "du bist superschlau!"],
+    ["Du bist so klug, ich krieg 'nen Schluckauf,", "hicks! Mein Bauch geht vor Freude auf!"],
+    ["Ich bin ein Monster, du bist ein Genie,", "so lecker war ein Ergebnis noch nie!"],
+    ["Du rechnest so gut, das glaubt man nicht,", "mir strahlt die Freude ins Gesicht!"],
+    ["Du bist schlau und du bist flink,", "schneller als ein Augenzwink!"],
+    ["Du rechnest toll, ich bin entzückt,", "meine Hörner spielen vor Freude verrückt!"],
+    ["Richtig! Ich glaub, mich laust der Affe,", "du rechnest besser als 'ne Giraffe!"]
   ];
+  // Wenn es erst im 2. oder 3. Versuch geklappt hat
+  var LATE = [
+    ["Nicht aufgegeben, nochmal probiert,", "und schwupps, hast du es kapiert!"],
+    ["Erst daneben, jetzt getroffen,", "bei dir kann man immer hoffen!"],
+    ["Ein Fehler ist doch keine Schande,", "du bist die Beste hier im Lande!"],
+    ["Du bleibst dran wie Kaugummi,", "aufgeben tust du nie!"],
+    ["Zweiter Anlauf, Ziel erreicht,", "für dich ist Mathe kinderleicht!"],
+    ["Hingefallen, aufgestanden,", "jetzt hast du's richtig, ganz verstanden!"],
+    ["Mutig bist du drangeblieben,", "die Zahl hast du jetzt hingeschrieben!"]
+  ];
+  // Für Serien, n = Anzahl richtiger Antworten hintereinander
+  var STREAK = [
+    function (n) { return [n + " Richtige am Stück,", "du bringst mir echtes Rechen-Glück!"]; },
+    function (n) { return [n + " Richtige! Was für 'ne Serie,", "du bist ein echtes Mathe-Genie!"]; },
+    function (n) { return [n + " am Stück, ich dreh mich im Kreis,", "für dich gibt's den Mathe-Ehrenpreis!"]; },
+    function (n) { return [n + " Richtige, ich flipp gleich aus,", "für dich gibt's riesengroßen Applaus!"]; },
+    function (n) { return [n + " Treffer, ich mach 'nen Salto,", "du bist die Größte, sagt Zahlo!"]; }
+  ];
+  function bag(list) {
+    var queue = [], last = null;
+    return function () {
+      if (!queue.length) {
+        queue = shuffle(list.slice());
+        if (queue.length > 1 && queue[queue.length - 1] === last) queue.unshift(queue.pop());
+      }
+      last = queue.pop();
+      return last;
+    };
+  }
+  var nextYay = bag(YAY), nextLate = bag(LATE), nextStreak = bag(STREAK);
   var NOPE = [
     ["Pffft! Ein Pups-Ergebnis.", ""],
     ["Huch! Das schmeckt komisch.", ""],
@@ -1348,13 +1396,14 @@ button:focus-visible, input:focus-visible, summary:focus-visible {
         burstFromMascot(170);
         if (!reduceMotion) setTimeout(function () { burst(innerWidth * 0.15, innerHeight * 0.5, 70, false); burst(innerWidth * 0.85, innerHeight * 0.5, 70, false); }, 250);
         bigText(streak + "er-Serie!");
-        say(streak + " richtig hintereinander!", "Serie! Zahlo macht einen Salto.");
+        var sp = nextStreak()(streak);
+        say(sp[0], sp[1]);
       } else {
         animate(pick(["jump", "dance", "jump", "flip"]));
         play(pick(["yay", "yippie"]));
         burstFromMascot(80);
-        var p = pick(YAY);
-        say(p[0], first ? p[1] : "Beim " + t.tries + ". Versuch geschafft. Dranbleiben lohnt sich!");
+        var p = first ? nextYay() : nextLate();
+        say(p[0], p[1]);
       }
       if (!reduceMotion) restartClass($("pad"), "wave", 900);
       input = "";

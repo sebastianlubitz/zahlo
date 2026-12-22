@@ -1,4 +1,4 @@
-# Rechenmonster Zahlo
+# Zahlo
 
 Eine Mathe-Übungs-App für Kinder. Rechenarten (Plus, Minus, Mal, Geteilt), Zahlenraum, Einmaleins-Reihen und Schwierigkeit einstellen, dann die Aufgaben-Liste lösen und Zahlo mit richtigen Ergebnissen füttern.
 
