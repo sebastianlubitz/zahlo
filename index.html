@@ -410,6 +410,11 @@ button:focus-visible, input:focus-visible, summary:focus-visible {
 
 /* Mehr Bewegung */
 .toggles { display: flex; gap: 8px; flex-wrap: wrap; }
+.select {
+  width: 100%; min-width: 0; padding: 8px 10px; border-radius: 10px; border: 2px solid var(--line);
+  background: var(--paper); color: var(--ink); font: inherit; font-weight: 700;
+}
+.ghost.small { font-size: 1rem; padding: 8px 12px; align-self: flex-start; }
 .bubble { cursor: pointer; }
 #pupils { transition: transform .15s ease-out; }
 .mouth { transform-box: fill-box; transform-origin: 50% 25%; }
@@ -575,6 +580,18 @@ button:focus-visible, input:focus-visible, summary:focus-visible {
           </div>
         </div>
 
+        <div class="group" id="voice-group">
+          <span class="label">Zahlos Stimme</span>
+          <select id="voice-select" class="select" aria-label="Stimme auswählen"></select>
+          <div class="chips" id="pitch-chips">
+            <button type="button" class="chip" data-pitch="natural">Natürlich</button>
+            <button type="button" class="chip" data-pitch="funny">Monster-Quietschig</button>
+          </div>
+          <button type="button" class="ghost small" id="voice-test">Probehören</button>
+          <p class="hint" id="voice-none" hidden>Auf diesem Gerät ist keine deutsche Stimme installiert.</p>
+          <p class="hint">Am schönsten klingen Stimmen mit „Natural“, „Premium“ oder „Google“ im Namen. Im Edge-Browser gibt es sehr natürliche Stimmen. Auf iPad und iPhone kannst du bessere Stimmen laden: Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Deutsch.</p>
+        </div>
+
         <div class="group">
           <button type="button" class="go" id="generate">Neue Aufgaben-Liste</button>
           <p class="hint dirty-note" id="dirty-note" hidden>Geändert. Drück auf den Knopf, dann gilt es.</p>
@@ -713,7 +730,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible {
     add: { sym: "+" }, sub: { sym: "−" }, mul: { sym: "·" }, div: { sym: ":" }
   };
   var KEY = "zahlo-settings-v1";
-  var settings = { ops: ["add", "sub"], min: 0, max: 20, rows: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], count: 10, level: "mid", sound: true, voice: true };
+  var settings = { ops: ["add", "sub"], min: 0, max: 20, rows: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], count: 10, level: "mid", sound: true, voice: true, voiceName: "", pitch: "natural" };
   var tasks = [], cur = 0, input = "", streak = 0, locked = false, dirty = false, hintOpen = false;
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -756,6 +773,8 @@ button:focus-visible, input:focus-visible, summary:focus-visible {
     settings.count = Number(settings.count);
     settings.sound = settings.sound !== false;
     settings.voice = settings.voice !== false;
+    if (typeof settings.voiceName !== "string") settings.voiceName = "";
+    if (settings.pitch !== "funny") settings.pitch = "natural";
     if (["easy", "mid", "hard"].indexOf(settings.level) < 0) settings.level = "mid";
   }
 
@@ -1040,6 +1059,10 @@ button:focus-visible, input:focus-visible, summary:focus-visible {
     vb.hidden = !hasSpeech;
     vb.setAttribute("aria-pressed", settings.voice ? "true" : "false");
     $("voice-label").textContent = settings.voice ? "Stimme an" : "Stimme aus";
+    $("voice-group").hidden = !hasSpeech;
+    document.querySelectorAll("#pitch-chips .chip").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.dataset.pitch === settings.pitch ? "true" : "false");
+    });
   }
 
   function changed() { sanitize(); save(); dirty = true; renderSettings(); }
@@ -1070,13 +1093,46 @@ button:focus-visible, input:focus-visible, summary:focus-visible {
   // ---------- Stimme ----------
   var hasSpeech = "speechSynthesis" in window && typeof window.SpeechSynthesisUtterance === "function";
   var deVoice = null, talkTimer = null, userActed = false;
+  // Natürliche Stimmen (Edge "Natural", Apple "Premium/Enhanced", "Google Deutsch") nach vorne sortieren
+  var deVoices = [];
+  function voiceScore(v) {
+    var n = v.name, s = 0;
+    if (/natural|neural/i.test(n)) s += 100;
+    if (/premium/i.test(n)) s += 90;
+    if (/enhanced|erweitert|verbessert/i.test(n)) s += 70;
+    if (/google/i.test(n)) s += 60;
+    if (/online/i.test(n)) s += 20;
+    if (/katja|amala|seraphina|louisa|anna|petra|helena|marlene|vicki|hedda|female|weiblich/i.test(n)) s += 15;
+    if (/compact|kompakt|eloquence|novelty/i.test(n)) s -= 40;
+    if (/^de-DE/i.test(v.lang)) s += 5;
+    return s;
+  }
   function pickVoice() {
     if (!hasSpeech) return;
     try {
       var vs = window.speechSynthesis.getVoices() || [];
-      var de = vs.filter(function (v) { return /^de/i.test(v.lang); });
-      deVoice = de.filter(function (v) { return /anna|katja|hedda|petra|marlene|vicki|female|google/i.test(v.name); })[0] || de[0] || null;
+      deVoices = vs.filter(function (v) { return /^de/i.test(v.lang); })
+        .sort(function (a, b) { return voiceScore(b) - voiceScore(a); });
+      var chosen = settings.voiceName ? deVoices.filter(function (v) { return v.name === settings.voiceName; })[0] : null;
+      deVoice = chosen || deVoices[0] || null;
+      fillVoiceSelect();
     } catch (e) {}
+  }
+  function fillVoiceSelect() {
+    var sel = $("voice-select");
+    if (!sel) return;
+    sel.textContent = "";
+    var auto = document.createElement("option");
+    auto.value = "";
+    auto.textContent = deVoices.length ? "Automatisch: " + deVoices[0].name : "Automatisch";
+    sel.appendChild(auto);
+    deVoices.forEach(function (v) {
+      var o = document.createElement("option");
+      o.value = v.name; o.textContent = v.name;
+      sel.appendChild(o);
+    });
+    sel.value = settings.voiceName && deVoices.some(function (v) { return v.name === settings.voiceName; }) ? settings.voiceName : "";
+    $("voice-none").hidden = deVoices.length > 0;
   }
   if (hasSpeech) {
     pickVoice();
@@ -1096,8 +1152,9 @@ button:focus-visible, input:focus-visible, summary:focus-visible {
       var u = new SpeechSynthesisUtterance(text.replace(/−/g, " minus ").replace(/·/g, " mal ").replace(/…/g, "."));
       u.lang = "de-DE";
       if (deVoice) u.voice = deVoice;
-      u.pitch = 1.6;
-      u.rate = 1.05;
+      var funny = settings.pitch === "funny";
+      u.pitch = funny ? 1.6 : 1.12;
+      u.rate = funny ? 1.05 : 0.97;
       u.onstart = function () { clearTimeout(talkTimer); talk(true); };
       u.onend = u.onerror = function () { talk(false); };
       synth.speak(u);
@@ -1565,6 +1622,19 @@ button:focus-visible, input:focus-visible, summary:focus-visible {
     if (settings.voice) say("Hallo! Jetzt kann ich sprechen.", "");
     else stopSpeaking();
   });
+  function testVoice() {
+    if (!settings.voice) { settings.voice = true; save(); renderSettings(); }
+    setMood("happy", 1500); animate("hop");
+    say("Hallo, ich bin Zahlo!", "Du rechnest wie der Blitz, und das ist echt kein Witz!");
+  }
+  $("voice-select").addEventListener("change", function () {
+    settings.voiceName = this.value; save(); pickVoice(); testVoice();
+  });
+  $("pitch-chips").addEventListener("click", function (e) {
+    var b = e.target.closest(".chip"); if (!b) return;
+    settings.pitch = b.dataset.pitch; save(); renderSettings(); testVoice();
+  });
+  $("voice-test").addEventListener("click", testVoice);
   bubble.addEventListener("click", function () {
     speak($("say").textContent + " " + $("sub").textContent);
   });
@@ -1598,6 +1668,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible {
 
   // ---------- Start ----------
   load();
+  pickVoice();
   if (hadSaved && window.innerWidth < 860) $("settings").open = false;
   renderSettings();
   startList(buildList(settings.count), null);
