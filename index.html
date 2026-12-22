@@ -589,7 +589,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible {
           </div>
           <button type="button" class="ghost small" id="voice-test">Probehören</button>
           <p class="hint" id="voice-none" hidden>Auf diesem Gerät ist keine deutsche Stimme installiert.</p>
-          <p class="hint">Am schönsten klingen Stimmen mit „Natural“, „Premium“ oder „Google“ im Namen. Im Edge-Browser gibt es sehr natürliche Stimmen. Auf iPad und iPhone kannst du bessere Stimmen laden: Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Deutsch.</p>
+          <p class="hint">Die Zahlo-Stimme ist fest eingebaut und klingt auf jedem Gerät gleich. Du kannst stattdessen auch eine Stimme deines Geräts wählen.</p>
         </div>
 
         <div class="group">
@@ -730,7 +730,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible {
     add: { sym: "+" }, sub: { sym: "−" }, mul: { sym: "·" }, div: { sym: ":" }
   };
   var KEY = "zahlo-settings-v1";
-  var settings = { ops: ["add", "sub"], min: 0, max: 20, rows: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], count: 10, level: "mid", sound: true, voice: true, voiceName: "", pitch: "natural" };
+  var settings = { ops: ["add", "sub"], min: 0, max: 20, rows: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], count: 10, level: "mid", sound: true, voice: true, voiceName: "zahlo", pitch: "natural" };
   var tasks = [], cur = 0, input = "", streak = 0, locked = false, dirty = false, hintOpen = false;
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -773,7 +773,9 @@ button:focus-visible, input:focus-visible, summary:focus-visible {
     settings.count = Number(settings.count);
     settings.sound = settings.sound !== false;
     settings.voice = settings.voice !== false;
-    if (typeof settings.voiceName !== "string") settings.voiceName = "";
+    if (typeof settings.voiceName !== "string") settings.voiceName = "zahlo";
+    // Wer schon vorher gespielt hat, bekommt einmalig die neue Zahlo-Stimme
+    if (!settings.zahloVoice) { settings.voiceName = "zahlo"; settings.zahloVoice = true; }
     if (settings.pitch !== "funny") settings.pitch = "natural";
     if (["easy", "mid", "hard"].indexOf(settings.level) < 0) settings.level = "mid";
   }
@@ -1056,10 +1058,10 @@ button:focus-visible, input:focus-visible, summary:focus-visible {
     sb.setAttribute("aria-pressed", settings.sound ? "true" : "false");
     $("sound-label").textContent = settings.sound ? "Ton an" : "Ton aus";
     var vb = $("voice");
-    vb.hidden = !hasSpeech;
+    vb.hidden = false;
     vb.setAttribute("aria-pressed", settings.voice ? "true" : "false");
     $("voice-label").textContent = settings.voice ? "Stimme an" : "Stimme aus";
-    $("voice-group").hidden = !hasSpeech;
+    $("voice-group").hidden = false;
     document.querySelectorAll("#pitch-chips .chip").forEach(function (b) {
       b.setAttribute("aria-pressed", b.dataset.pitch === settings.pitch ? "true" : "false");
     });
@@ -1087,7 +1089,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible {
     $("say").textContent = main;
     $("sub").textContent = sub || "";
     bubble.classList.remove("pop"); void bubble.offsetWidth; bubble.classList.add("pop");
-    speak(main + (sub ? " " + sub : ""));
+    speakParts(main, sub || "");
   }
 
   // ---------- Stimme ----------
@@ -1122,17 +1124,23 @@ button:focus-visible, input:focus-visible, summary:focus-visible {
     var sel = $("voice-select");
     if (!sel) return;
     sel.textContent = "";
+    if (MAN) {
+      var z = document.createElement("option");
+      z.value = "zahlo"; z.textContent = "Zahlo-Stimme (eingebaut)";
+      sel.appendChild(z);
+    }
     var auto = document.createElement("option");
     auto.value = "";
-    auto.textContent = deVoices.length ? "Automatisch: " + deVoices[0].name : "Automatisch";
+    auto.textContent = deVoices.length ? "Gerätestimme, automatisch: " + deVoices[0].name : "Gerätestimme, automatisch";
     sel.appendChild(auto);
     deVoices.forEach(function (v) {
       var o = document.createElement("option");
       o.value = v.name; o.textContent = v.name;
       sel.appendChild(o);
     });
-    sel.value = settings.voiceName && deVoices.some(function (v) { return v.name === settings.voiceName; }) ? settings.voiceName : "";
-    $("voice-none").hidden = deVoices.length > 0;
+    sel.value = settings.voiceName === "zahlo" && MAN ? "zahlo"
+      : settings.voiceName && deVoices.some(function (v) { return v.name === settings.voiceName; }) ? settings.voiceName : "";
+    $("voice-none").hidden = deVoices.length > 0 || !!MAN;
   }
   if (hasSpeech) {
     pickVoice();
@@ -1161,7 +1169,86 @@ button:focus-visible, input:focus-visible, summary:focus-visible {
       fakeTalk(text);
     } catch (e) { fakeTalk(text); }
   }
-  function stopSpeaking() { try { if (hasSpeech) window.speechSynthesis.cancel(); } catch (e) {} talk(false); }
+  function stopSpeaking() { stopClips(); try { if (hasSpeech) window.speechSynthesis.cancel(); } catch (e) {} talk(false); }
+
+  // ---------- Zahlo-Stimme: vorab aufgenommene Sätze (Piper, Stimme Kerstin) ----------
+  // audio/clips.json ordnet jedem Satz eine Datei zu. Zahlen 0 bis 100 liegen als "#12" usw. vor.
+  var MAN = null, clipCache = {}, clipSources = [], clipToken = 0;
+  function loadManifest() {
+    try {
+      fetch("audio/clips.json")
+        .then(function (r) { if (!r.ok) throw new Error("fehlt"); return r.json(); })
+        .then(function (j) { MAN = j; fillVoiceSelect(); })
+        .catch(function () {});
+    } catch (e) {}
+  }
+  function voiceCtx() {
+    try {
+      if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === "suspended") ac.resume();
+    } catch (e) { return null; }
+    return ac;
+  }
+  function normText(s) { return String(s).replace(/\s+/g, " ").trim(); }
+  function planClips(main, sub) {
+    var full = normText(main + " " + sub);
+    if (MAN[full]) return [MAN[full]];
+    var files = [];
+    if (normText(main)) {
+      if (!MAN[normText(main)]) return null;
+      files.push(MAN[normText(main)]);
+    }
+    var sents = sub.match(/[^.!?]+[.!?]+/g) || (normText(sub) ? [sub] : []);
+    for (var i = 0; i < sents.length; i++) {
+      var s = normText(sents[i]);
+      if (MAN[s]) { files.push(MAN[s]); continue; }
+      var m = s.match(/^Die Lösung ist (\d+)\.$/);
+      if (m && MAN["#" + Number(m[1])] && MAN["Die Lösung ist"]) { files.push(MAN["Die Lösung ist"], MAN["#" + Number(m[1])]); continue; }
+      return null;
+    }
+    return files.length ? files : null;
+  }
+  function loadClip(c, file) {
+    if (!clipCache[file]) {
+      clipCache[file] = fetch("audio/" + file)
+        .then(function (r) { if (!r.ok) throw new Error("fehlt"); return r.arrayBuffer(); })
+        .then(function (ab) { return new Promise(function (res, rej) { c.decodeAudioData(ab, res, rej); }); });
+      clipCache[file].catch(function () { delete clipCache[file]; });
+    }
+    return clipCache[file];
+  }
+  function stopClips() {
+    clipToken++;
+    clipSources.forEach(function (s) { try { s.stop(); } catch (e) {} });
+    clipSources = [];
+  }
+  function playClips(files, text) {
+    var c = voiceCtx();
+    if (!c) { speak(text); return; }
+    try { if (hasSpeech) window.speechSynthesis.cancel(); } catch (e) {}
+    var token = clipToken;
+    Promise.all(files.map(function (f) { return loadClip(c, f); })).then(function (bufs) {
+      if (token !== clipToken) return;
+      var rate = settings.pitch === "funny" ? 1.2 : 1, t = c.currentTime + 0.03;
+      bufs.forEach(function (b) {
+        var s = c.createBufferSource();
+        s.buffer = b; s.playbackRate.value = rate; s.connect(c.destination); s.start(t);
+        clipSources.push(s);
+        t += b.duration / rate + 0.06;
+      });
+      clearTimeout(talkTimer); talk(true);
+      talkTimer = setTimeout(function () { talk(false); }, (t - c.currentTime) * 1000);
+    }).catch(function () { if (token === clipToken) speak(text); });
+  }
+  function speakParts(main, sub) {
+    var text = normText(main + " " + sub);
+    stopClips();
+    if (settings.voice && userActed && settings.voiceName === "zahlo" && MAN) {
+      var files = planClips(main, sub);
+      if (files) { playClips(files, text); return; }
+    }
+    speak(text);
+  }
 
   // ---------- Töne ----------
   var ac = null;
@@ -1636,11 +1723,14 @@ button:focus-visible, input:focus-visible, summary:focus-visible {
   });
   $("voice-test").addEventListener("click", testVoice);
   bubble.addEventListener("click", function () {
-    speak($("say").textContent + " " + $("sub").textContent);
+    speakParts($("say").textContent, $("sub").textContent);
   });
   // Erst nach der ersten Berührung darf der Browser sprechen
   ["pointerdown", "keydown"].forEach(function (ev) {
-    document.addEventListener(ev, function () { userActed = true; }, { capture: true });
+    document.addEventListener(ev, function () {
+      userActed = true;
+      if (settings.voice && settings.voiceName === "zahlo") voiceCtx();
+    }, { capture: true });
   });
   // Zahlo schaut dem Finger oder der Maus nach
   var lookRaf = 0;
@@ -1669,6 +1759,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible {
   // ---------- Start ----------
   load();
   pickVoice();
+  loadManifest();
   if (hadSaved && window.innerWidth < 860) $("settings").open = false;
   renderSettings();
   startList(buildList(settings.count), null);
