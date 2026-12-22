@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Mathe-Übungs-App für Kinder: Rechenart und Zahlenraum wählen und das Rechenmonster Zahlo mit richtigen Ergebnissen füttern.">
+<style>
+:root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; font: 14px system-ui, sans-serif; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+</style>
+<title>Rechenmonster Zahlo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: kariertes Rechenheft als Grund. Links die Einstellungen, rechts die Bühne: Zahlo, die Aufgabe, der Ziffernblock und die Liste. */
+:root {
+  --paper: #f6f9fd;
+  --grid: #dbe6f3;
+  --ink: #1d2a4a;
+  --muted: #56668a;
+  --card: #ffffff;
+  --line: #c9d6e8;
+  --chip: #eaf1f9;
+  --monster: #22b0a0;
+  --monster-dark: #168074;
+  --belly: #a8ebe0;
+  --on-monster: #06302b;
+  --horn: #ff9b4a;
+  --mouth: #3a1f2b;
+  --tongue: #ff7a95;
+  --eye: #ffffff;
+  --accent: #e4531d;
+  --on-accent: #ffffff;
+  --good: #1f8a43;
+  --good-soft: #dcf4e4;
+  --bad: #cf3550;
+  --bad-soft: #fde3e8;
+  --late: #a87300;
+  --late-soft: #fff1c9;
+  --star: #ffbb1a;
+  --stink: #a5c94a;
+  --shadow: rgba(29, 42, 74, .12);
+  --font-display: "Baloo 2", "Comic Sans MS", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #111a2c; --grid: #1b2741; --ink: #e9effb; --muted: #9db0d2; --card: #19233e; --line: #2f3d60; --chip: #213052;
+    --monster: #2fc4b2; --monster-dark: #1d9183; --belly: #86ddd0; --on-monster: #04221f; --horn: #ff9b4a; --mouth: #2a1520; --tongue: #ff7a95; --eye: #ffffff;
+    --accent: #ff8a57; --on-accent: #2a1308; --good: #52c878; --good-soft: #163a25; --bad: #ff6f85; --bad-soft: #46202b; --late: #f0bf45; --late-soft: #3d3216; --star: #ffc53d; --stink: #8fb83a;
+    --shadow: rgba(0, 0, 0, .35);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #111a2c; --grid: #1b2741; --ink: #e9effb; --muted: #9db0d2; --card: #19233e; --line: #2f3d60; --chip: #213052;
+  --monster: #2fc4b2; --monster-dark: #1d9183; --belly: #86ddd0; --on-monster: #04221f; --horn: #ff9b4a; --mouth: #2a1520; --tongue: #ff7a95; --eye: #ffffff;
+  --accent: #ff8a57; --on-accent: #2a1308; --good: #52c878; --good-soft: #163a25; --bad: #ff6f85; --bad-soft: #46202b; --late: #f0bf45; --late-soft: #3d3216; --star: #ffc53d; --stink: #8fb83a;
+  --shadow: rgba(0, 0, 0, .35);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body {
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.45;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Kopf */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brand { display: flex; flex-direction: column; }
+.brand h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.7rem, 5vw, 2.3rem);
+  line-height: 1;
+  letter-spacing: -.01em;
+}
+.brand h1 span { color: var(--monster-dark); }
+.brand p { margin: 4px 0 0; color: var(--muted); font-weight: 600; }
+.sound {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--card); border: 2px solid var(--line); border-radius: 999px;
+  padding: 8px 14px; font-weight: 700;
+}
+.sound svg { width: 20px; height: 20px; }
+.sound .off { display: none; }
+.sound[aria-pressed="false"] .on { display: none; }
+.sound[aria-pressed="false"] .off { display: inline; }
+
+.layout {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 860px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Einstellungen */
+.settings {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 6px 0 var(--shadow);
+  min-width: 0;
+}
+.settings summary {
+  list-style: none;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px;
+  font-family: var(--font-display); font-weight: 800; font-size: 1.25rem;
+  cursor: pointer;
+}
+.settings summary::-webkit-details-marker { display: none; }
+.settings summary .chev { transition: transform .2s; width: 22px; height: 22px; }
+.settings[open] summary .chev { transform: rotate(180deg); }
+.settings .body { padding: 0 18px 18px; display: flex; flex-direction: column; gap: 18px; }
+.group { display: flex; flex-direction: column; gap: 8px; }
+.label {
+  font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--muted);
+}
+.ops { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.op {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--chip); border: 2px solid transparent; border-radius: 14px;
+  padding: 8px 12px; text-align: left; font-weight: 700;
+  transition: background .15s, border-color .15s, transform .1s;
+}
+.op b {
+  font-family: var(--font-display); font-size: 1.9rem; line-height: 1; width: 1.1em; text-align: center;
+}
+.op[aria-pressed="true"] { background: var(--monster); color: var(--on-monster); border-color: var(--monster-dark); }
+.op:active { transform: scale(.97); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  background: var(--chip); border: 2px solid transparent; border-radius: 999px;
+  padding: 5px 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.chip[aria-pressed="true"] { background: var(--belly); color: var(--on-monster); border-color: var(--monster-dark); }
+.rows .chip { min-width: 2.6rem; }
+.range-inputs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 700; }
+.range-inputs input {
+  width: 5.5rem; padding: 6px 10px; border-radius: 10px; border: 2px solid var(--line);
+  background: var(--paper); color: var(--ink); font: inherit; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.hint { margin: 0; font-size: .85rem; color: var(--muted); }
+.go {
+  background: var(--accent); color: var(--on-accent); border: 0; border-radius: 16px;
+  padding: 14px 16px; font-family: var(--font-display); font-weight: 800; font-size: 1.2rem;
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--accent) 60%, #000);
+  transition: transform .1s, box-shadow .1s;
+}
+.go:active { transform: translateY(4px); box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 60%, #000); }
+.go.dirty { animation: nudge 1.6s ease-in-out infinite; }
+.dirty-note { color: var(--accent); font-weight: 700; }
+
+/* Bühne */
+.play { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.stage { display: flex; align-items: center; gap: 14px; min-height: 150px; }
+.mascot { width: clamp(120px, 26vw, 168px); flex: none; position: relative; transform-origin: 50% 100%; }
+.mascot svg { width: 100%; height: auto; display: block; overflow: visible; }
+.bubble {
+  position: relative; flex: 1; min-width: 0;
+  background: var(--card); border: 2px solid var(--line); border-radius: 20px;
+  padding: 12px 16px; box-shadow: 0 5px 0 var(--shadow);
+}
+.bubble::before {
+  content: ""; position: absolute; left: -12px; top: 50%; margin-top: -10px;
+  border-width: 10px 12px 10px 0; border-style: solid; border-color: transparent var(--line) transparent transparent;
+}
+.bubble::after {
+  content: ""; position: absolute; left: -8px; top: 50%; margin-top: -8px;
+  border-width: 8px 10px 8px 0; border-style: solid; border-color: transparent var(--card) transparent transparent;
+}
+.bubble .say { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(1.1rem, 3.4vw, 1.45rem); line-height: 1.2; text-wrap: balance; }
+.bubble .sub { margin: 4px 0 0; color: var(--muted); font-weight: 700; }
+.bubble.pop { animation: pop .35s ease-out; }
+
+.card {
+  background: var(--card); border: 2px solid var(--line); border-radius: 24px;
+  box-shadow: 0 6px 0 var(--shadow);
+  padding: 18px 16px 20px;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.meta {
+  width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.stars-count { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); }
+.stars-count svg { width: 20px; height: 20px; }
+.task {
+  display: flex; align-items: center; justify-content: center; gap: .28em; flex-wrap: wrap;
+  font-family: var(--font-display); font-weight: 800;
+  font-size: clamp(2.5rem, 10vw, 4.4rem); line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.task .op-sym { color: var(--monster-dark); }
+.answer {
+  min-width: 2.4ch; padding: 0 .2em; text-align: center;
+  border: 3px dashed var(--line); border-radius: 16px; background: var(--paper);
+  transition: background .2s, border-color .2s;
+}
+.answer.empty { color: var(--muted); }
+.answer.ok { border-style: solid; border-color: var(--good); background: var(--good-soft); color: var(--good); }
+.answer.bad { border-style: solid; border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
+.answer.reveal { border-style: solid; border-color: var(--late); background: var(--late-soft); color: var(--late); }
+.tries { display: flex; gap: 6px; height: 14px; }
+.tries i { width: 14px; height: 14px; border-radius: 50%; background: var(--chip); border: 2px solid var(--line); }
+.tries i.used { background: var(--bad); border-color: var(--bad); }
+.card.shake { animation: shake .45s; }
+
+/* Tipp */
+.hint-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--late-soft); color: var(--ink); border: 2px solid var(--late); border-radius: 999px;
+  padding: 6px 16px; font-weight: 800;
+}
+.hint-btn svg { width: 20px; height: 20px; color: var(--late); }
+.hint-btn[aria-expanded="true"] { background: var(--chip); border-color: var(--line); }
+.hint-box {
+  width: 100%; max-width: 460px; background: var(--paper);
+  border: 2px dashed var(--late); border-radius: 16px; padding: 12px 14px;
+  display: flex; flex-direction: column; gap: 10px;
+  animation: pop .3s ease-out;
+}
+.hint-title { margin: 0; font-weight: 800; }
+.hint-steps {
+  margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px;
+  font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; line-height: 1.25;
+  font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.hint-steps .q {
+  display: inline-block; min-width: 1.6em; text-align: center; color: var(--accent);
+  border: 2px dashed var(--accent); border-radius: 8px; line-height: 1.1;
+}
+.hint-note { margin: 0; color: var(--muted); font-weight: 700; }
+.dots { display: flex; flex-direction: column; gap: 6px; }
+.dot-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.dot-five { display: flex; gap: 4px; }
+.dot { width: 18px; height: 18px; border-radius: 50%; background: var(--monster); }
+.dot.b { background: var(--accent); }
+.dot.x {
+  background:
+    linear-gradient(45deg, transparent 42%, var(--bad) 42% 58%, transparent 58%),
+    linear-gradient(-45deg, transparent 42%, var(--bad) 42% 58%, transparent 58%),
+    var(--bad-soft);
+}
+
+.pad {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  width: 100%; max-width: 380px;
+}
+.pad button {
+  height: 62px; border-radius: 16px;
+  background: var(--card); border: 2px solid var(--line); border-bottom-width: 6px;
+  font-family: var(--font-display); font-weight: 800; font-size: 1.8rem;
+  font-variant-numeric: tabular-nums;
+  transition: transform .08s, border-bottom-width .08s;
+  display: flex; align-items: center; justify-content: center;
+}
+.pad button:active { transform: translateY(3px); border-bottom-width: 3px; }
+.pad .del svg { width: 30px; height: 30px; }
+.pad .ok { background: var(--accent); color: var(--on-accent); border-color: color-mix(in srgb, var(--accent) 60%, #000); font-size: 1.4rem; }
+
+.list-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.list-head h2 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; }
+.list {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px;
+}
+.item {
+  background: var(--card); border: 2px solid var(--line); border-radius: 12px;
+  padding: 6px 10px; font-weight: 800; font-variant-numeric: tabular-nums; text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.item.current { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+.item.ok { background: var(--good-soft); border-color: var(--good); color: var(--good); }
+.item.late { background: var(--late-soft); border-color: var(--late); color: var(--late); }
+.item.miss { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+.item:disabled { cursor: default; }
+
+/* Fliegende Zahl, Konfetti */
+.flyer {
+  position: fixed; z-index: 30; display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-weight: 800; font-size: clamp(2.5rem, 10vw, 4.4rem);
+  color: var(--good); pointer-events: none;
+  transition: transform .45s cubic-bezier(.45, -0.35, .7, 1), opacity .45s ease-in;
+}
+#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; }
+
+/* Abschluss */
+.finish {
+  position: fixed; inset: 0; z-index: 35;
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
+  backdrop-filter: blur(3px);
+  display: flex; align-items: center; justify-content: center;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+.finish-card {
+  background: var(--card); border: 2px solid var(--line); border-radius: 28px; box-shadow: 0 10px 0 var(--shadow);
+  max-width: 460px; width: 100%; padding: 24px 20px; text-align: center;
+  display: flex; flex-direction: column; gap: 14px; align-items: center;
+  animation: pop .4s ease-out;
+}
+.finish-card h2 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 2rem; line-height: 1.1; text-wrap: balance; }
+.finish-card p { margin: 0; font-weight: 700; color: var(--muted); }
+.result-stars { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.result-stars svg { width: 30px; height: 30px; }
+.finish-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.ghost {
+  background: var(--chip); border: 2px solid var(--line); border-radius: 16px; padding: 12px 16px;
+  font-family: var(--font-display); font-weight: 800; font-size: 1.1rem;
+}
+
+/* Zahlo */
+.c-body { fill: var(--monster); }
+.c-dark { fill: var(--monster-dark); }
+.c-belly { fill: var(--belly); }
+.c-horn { fill: var(--horn); }
+.c-eye { fill: var(--eye); }
+.c-pupil { fill: var(--mouth); }
+.c-mouth { fill: var(--mouth); }
+.c-tongue { fill: var(--tongue); }
+.c-cheek { fill: var(--tongue); opacity: .55; }
+.c-stroke { fill: none; stroke: var(--mouth); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.c-shadow { fill: var(--ink); opacity: .1; }
+.mascot [data-show] { display: none; }
+.mascot[data-mood="idle"] [data-show~="idle"],
+.mascot[data-mood="hungry"] [data-show~="hungry"],
+.mascot[data-mood="happy"] [data-show~="happy"],
+.mascot[data-mood="oops"] [data-show~="oops"] { display: inline; }
+.breathe { transform-box: fill-box; transform-origin: 50% 100%; animation: breathe 3.2s ease-in-out infinite; }
+.blink { transform-box: fill-box; transform-origin: 50% 50%; animation: blink 4.5s infinite; }
+.arm { transform-box: fill-box; transform-origin: 50% 15%; }
+.mascot[data-mood="happy"] .arm-l { animation: wave-l .5s ease-in-out 3; }
+.mascot[data-mood="happy"] .arm-r { animation: wave-r .5s ease-in-out 3; }
+
+.a-jump { animation: jump .7s ease-out; }
+.a-flip { animation: flip .95s ease-in-out; }
+.a-dance { animation: dance .9s ease-in-out; }
+.a-wobble { animation: wobble .7s ease-in-out; }
+.a-squash { animation: squash .6s ease-in-out; }
+.a-spin { animation: spin .9s cubic-bezier(.2, .7, .3, 1); }
+
+@keyframes breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.03); } }
+@keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+@keyframes wave-l { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(40deg); } }
+@keyframes wave-r { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-40deg); } }
+@keyframes jump {
+  0% { transform: none; } 15% { transform: scale(1.12, .85); } 45% { transform: translateY(-40px) scale(.92, 1.1); }
+  72% { transform: scale(1.08, .9); } 100% { transform: none; }
+}
+@keyframes flip {
+  0% { transform: none; } 18% { transform: scale(1.12, .85); } 55% { transform: translateY(-56px) rotate(-180deg); }
+  85% { transform: translateY(0) rotate(-360deg); } 92% { transform: rotate(-360deg) scale(1.08, .9); } 100% { transform: rotate(-360deg); }
+}
+@keyframes dance {
+  0%, 100% { transform: none; } 20% { transform: translateX(-10px) rotate(-12deg); } 40% { transform: translateX(10px) rotate(12deg); }
+  60% { transform: translateX(-10px) rotate(-12deg); } 80% { transform: translateX(10px) rotate(12deg); }
+}
+@keyframes wobble {
+  0%, 100% { transform: none; } 15% { transform: translateX(-14px) rotate(-9deg); } 30% { transform: translateX(12px) rotate(7deg); }
+  45% { transform: translateX(-9px) rotate(-5deg); } 60% { transform: translateX(6px) rotate(3deg); } 75% { transform: translateX(-3px) rotate(-1deg); }
+}
+@keyframes squash {
+  0%, 100% { transform: none; } 25% { transform: scale(1.3, .6); } 50% { transform: scale(.85, 1.2); } 75% { transform: scale(1.08, .92); }
+}
+@keyframes spin { from { transform: rotate(0); } to { transform: rotate(720deg); } }
+@keyframes shake {
+  0%, 100% { transform: none; } 20% { transform: translateX(-10px); } 40% { transform: translateX(9px); }
+  60% { transform: translateX(-6px); } 80% { transform: translateX(4px); }
+}
+@keyframes pop { 0% { transform: scale(.85); opacity: .4; } 70% { transform: scale(1.04); opacity: 1; } 100% { transform: none; } }
+@keyframes nudge { 0%, 100% { transform: none; } 50% { transform: scale(1.03); } }
+
+/* Mehr Bewegung */
+.toggles { display: flex; gap: 8px; flex-wrap: wrap; }
+.bubble { cursor: pointer; }
+#pupils { transition: transform .15s ease-out; }
+.mouth { transform-box: fill-box; transform-origin: 50% 25%; }
+.mascot.talking .mouth { animation: talk .18s ease-in-out infinite alternate; }
+@keyframes talk { from { transform: scaleY(1); } to { transform: scaleY(.5); } }
+.answer.bump { animation: bump .22s ease-out; }
+@keyframes bump { 0% { transform: scale(1.25); } 100% { transform: none; } }
+.card.glow { animation: glow .9s ease-out; }
+@keyframes glow {
+  0% { box-shadow: 0 6px 0 var(--shadow), 0 0 0 0 var(--good); }
+  40% { box-shadow: 0 6px 0 var(--shadow), 0 0 0 10px color-mix(in srgb, var(--good) 35%, transparent); }
+  100% { box-shadow: 0 6px 0 var(--shadow), 0 0 0 20px transparent; }
+}
+.pad.wave button { animation: hopb .45s ease-out both; animation-delay: calc(var(--i, 0) * 35ms); }
+@keyframes hopb { 0%, 100% { transform: none; } 40% { transform: translateY(-12px); } }
+.plus {
+  position: fixed; z-index: 31; pointer-events: none;
+  display: flex; align-items: center; gap: 4px;
+  font-family: var(--font-display); font-weight: 800; font-size: 1.8rem; color: var(--star);
+  text-shadow: 0 2px 0 var(--card);
+  animation: floatUp 1.1s ease-out forwards;
+}
+.plus svg { width: 30px; height: 30px; }
+@keyframes floatUp { 0% { transform: translate(-50%, 0) scale(.6); opacity: 0; } 20% { transform: translate(-50%, -10px) scale(1.15); opacity: 1; } 100% { transform: translate(-50%, -90px) scale(1); opacity: 0; } }
+.dizzy { position: absolute; left: 50%; top: 6%; width: 0; height: 0; display: none; }
+.mascot.dizzy-on .dizzy { display: block; }
+.dizzy i {
+  position: absolute; left: -11px; top: -11px; font-style: normal; font-size: 22px; line-height: 22px;
+  color: var(--star); text-shadow: 0 1px 0 var(--mouth);
+  animation: orbit 1s linear infinite;
+}
+.dizzy i:nth-child(2) { animation-delay: -.33s; }
+.dizzy i:nth-child(3) { animation-delay: -.66s; }
+@keyframes orbit {
+  0% { transform: translate(48px, 0) scale(1); }
+  12.5% { transform: translate(34px, 10px) scale(1.15); }
+  25% { transform: translate(0, 14px) scale(1.25); }
+  37.5% { transform: translate(-34px, 10px) scale(1.15); }
+  50% { transform: translate(-48px, 0) scale(1); }
+  62.5% { transform: translate(-34px, -10px) scale(.85); }
+  75% { transform: translate(0, -14px) scale(.75); }
+  87.5% { transform: translate(34px, -10px) scale(.85); }
+  100% { transform: translate(48px, 0) scale(1); }
+}
+.puff {
+  position: absolute; bottom: 4%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, var(--stink) 0 50%, transparent 70%);
+  animation: puff 1.3s ease-out forwards;
+}
+@keyframes puff {
+  0% { transform: translate(0, 0) scale(.3); opacity: .95; }
+  100% { transform: translate(var(--dx, 0px), -80px) scale(1.5); opacity: 0; }
+}
+#bigtext {
+  position: fixed; inset: 0; z-index: 45; pointer-events: none;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+#bigtext span {
+  font-family: var(--font-display); font-weight: 800; font-size: clamp(2.8rem, 13vw, 6.5rem); line-height: 1;
+  color: var(--accent); opacity: 0;
+  text-shadow: 0 4px 0 var(--card), 0 -2px 0 var(--card), 3px 0 0 var(--card), -3px 0 0 var(--card), 0 10px 24px var(--shadow);
+}
+#bigtext span.show { animation: zoomFade 1.4s ease-out; }
+@keyframes zoomFade {
+  0% { transform: scale(.3) rotate(-8deg); opacity: 0; } 25% { transform: scale(1.15) rotate(3deg); opacity: 1; }
+  70% { transform: scale(1) rotate(0); opacity: 1; } 100% { transform: scale(1.4); opacity: 0; }
+}
+.a-tilt { animation: tilt 1.4s ease-in-out; }
+.a-hop { animation: hop .8s ease-out; }
+@keyframes tilt { 0%, 100% { transform: none; } 25%, 60% { transform: rotate(-9deg); } 75% { transform: rotate(4deg); } }
+@keyframes hop {
+  0%, 100% { transform: none; } 20% { transform: translateY(-12px); } 40% { transform: none; }
+  60% { transform: translateY(-8px); } 80% { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media (max-width: 480px) {
+  .stage { gap: 10px; }
+  .pad button { height: 58px; }
+}
+</style>
+
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>Rechen<span>monster</span> Zahlo</h1>
+      <p>Zahlo frisst nur richtige Ergebnisse.</p>
+    </div>
+    <div class="toggles">
+    <button class="sound" id="voice" type="button" aria-pressed="true">
+      <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M9 11v2M12 9v6M15 11v2"/></svg>
+      <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M4 4l16 16"/></svg>
+      <span id="voice-label">Stimme an</span>
+    </button>
+    <button class="sound" id="sound" type="button" aria-pressed="true">
+      <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+      <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+      <span id="sound-label">Ton an</span>
+    </button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <details class="settings" id="settings" open>
+      <summary>
+        Einstellungen
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </summary>
+      <div class="body">
+        <div class="group">
+          <span class="label">Rechenarten</span>
+          <div class="ops" id="ops">
+            <button type="button" class="op" data-op="add" aria-pressed="true"><b>+</b>Plus</button>
+            <button type="button" class="op" data-op="sub" aria-pressed="true"><b>−</b>Minus</button>
+            <button type="button" class="op" data-op="mul" aria-pressed="false"><b>·</b>Mal</button>
+            <button type="button" class="op" data-op="div" aria-pressed="false"><b>:</b>Geteilt</button>
+          </div>
+        </div>
+
+        <div class="group" id="range-group">
+          <span class="label">Zahlenraum für Plus und Minus</span>
+          <div class="chips" id="range-chips">
+            <button type="button" class="chip" data-max="10">bis 10</button>
+            <button type="button" class="chip" data-max="20">bis 20</button>
+            <button type="button" class="chip" data-max="100">bis 100</button>
+            <button type="button" class="chip" data-max="1000">bis 1000</button>
+          </div>
+          <div class="range-inputs">
+            <label for="min">von</label>
+            <input id="min" type="number" inputmode="numeric" min="0" max="10000" value="0">
+            <label for="max">bis</label>
+            <input id="max" type="number" inputmode="numeric" min="1" max="10000" value="20">
+          </div>
+          <p class="hint">Ergebnisse bleiben im Zahlenraum. Bei Minus kommt nie etwas unter 0 heraus.</p>
+          <span class="label">Schwierigkeit</span>
+          <div class="chips" id="levels">
+            <button type="button" class="chip" data-level="easy">Einfach</button>
+            <button type="button" class="chip" data-level="mid">Mittel</button>
+            <button type="button" class="chip" data-level="hard">Schwer</button>
+          </div>
+          <p class="hint" id="level-hint"></p>
+        </div>
+
+        <div class="group" id="rows-group" hidden>
+          <span class="label">Einmaleins-Reihen für Mal und Geteilt</span>
+          <div class="chips rows" id="rows"></div>
+          <p class="hint">Geteilt-Aufgaben gehen immer glatt auf.</p>
+        </div>
+
+        <div class="group">
+          <span class="label">Wie viele Aufgaben?</span>
+          <div class="chips" id="counts">
+            <button type="button" class="chip" data-count="5">5</button>
+            <button type="button" class="chip" data-count="10">10</button>
+            <button type="button" class="chip" data-count="15">15</button>
+            <button type="button" class="chip" data-count="20">20</button>
+            <button type="button" class="chip" data-count="30">30</button>
+          </div>
+        </div>
+
+        <div class="group">
+          <button type="button" class="go" id="generate">Neue Aufgaben-Liste</button>
+          <p class="hint dirty-note" id="dirty-note" hidden>Geändert. Drück auf den Knopf, dann gilt es.</p>
+        </div>
+      </div>
+    </details>
+
+    <section class="play" aria-label="Rechnen">
+      <div class="stage">
+        <div class="mascot" id="mascot" data-mood="idle">
+          <svg viewBox="0 0 200 212" aria-hidden="true">
+            <ellipse class="c-shadow" cx="100" cy="202" rx="64" ry="8"/>
+            <g class="breathe">
+              <ellipse class="c-dark" cx="68" cy="188" rx="23" ry="11"/>
+              <ellipse class="c-dark" cx="132" cy="188" rx="23" ry="11"/>
+              <path class="c-horn" d="M64 46 L50 10 L88 34 Z"/>
+              <path class="c-horn" d="M136 46 L150 10 L112 34 Z"/>
+              <g class="arm arm-l"><ellipse class="c-dark" cx="24" cy="124" rx="12" ry="24"/></g>
+              <g class="arm arm-r"><ellipse class="c-dark" cx="176" cy="124" rx="12" ry="24"/></g>
+              <path class="c-body" d="M100 22 C160 22 180 72 178 122 C176 167 145 186 100 186 C55 186 24 167 22 122 C20 72 40 22 100 22 Z"/>
+              <ellipse class="c-belly" cx="100" cy="148" rx="46" ry="32"/>
+              <circle class="c-dark" cx="52" cy="58" r="5"/>
+              <circle class="c-dark" cx="148" cy="62" r="4"/>
+              <circle class="c-dark" cx="160" cy="76" r="3"/>
+              <!-- Augen -->
+              <g class="blink" data-show="idle hungry">
+                <circle class="c-eye" cx="76" cy="86" r="19"/>
+                <circle class="c-eye" cx="124" cy="86" r="19"/>
+                <g id="pupils">
+                  <circle class="c-pupil" cx="80" cy="90" r="8"/>
+                  <circle class="c-pupil" cx="128" cy="90" r="8"/>
+                  <circle class="c-eye" cx="83" cy="86" r="3"/>
+                  <circle class="c-eye" cx="131" cy="86" r="3"/>
+                </g>
+              </g>
+              <g data-show="happy">
+                <path class="c-stroke" d="M58 92 Q76 68 94 92"/>
+                <path class="c-stroke" d="M106 92 Q124 68 142 92"/>
+                <circle class="c-cheek" cx="56" cy="112" r="9"/>
+                <circle class="c-cheek" cx="144" cy="112" r="9"/>
+              </g>
+              <g data-show="oops">
+                <circle class="c-eye" cx="74" cy="86" r="20"/>
+                <circle class="c-eye" cx="126" cy="88" r="14"/>
+                <circle class="c-pupil" cx="86" cy="92" r="8"/>
+                <circle class="c-pupil" cx="117" cy="90" r="6"/>
+              </g>
+              <!-- Münder -->
+              <path data-show="idle" class="c-stroke mouth" d="M80 124 Q100 140 120 124"/>
+              <g data-show="hungry" class="mouth">
+                <ellipse class="c-mouth" cx="100" cy="132" rx="17" ry="20"/>
+                <ellipse class="c-tongue" cx="100" cy="144" rx="10" ry="6"/>
+              </g>
+              <g data-show="happy" class="mouth">
+                <path class="c-mouth" d="M68 116 Q100 170 132 116 Z"/>
+                <ellipse class="c-tongue" cx="100" cy="146" rx="14" ry="8"/>
+                <path class="c-eye" d="M82 117 L88 127 L94 118 Z"/>
+                <path class="c-eye" d="M106 118 L112 127 L118 117 Z"/>
+              </g>
+              <g data-show="oops" class="mouth">
+                <ellipse class="c-tongue" cx="114" cy="138" rx="9" ry="12"/>
+                <path class="c-stroke" d="M74 130 q6.5 -8 13 0 t13 0 t13 0 t13 0"/>
+              </g>
+            </g>
+          </svg>
+          <div class="dizzy" aria-hidden="true"><i>★</i><i>★</i><i>★</i></div>
+        </div>
+        <div class="bubble" id="bubble" aria-live="polite" title="Antippen, um es nochmal zu hören">
+          <p class="say" id="say">Hallo, ich bin Zahlo!</p>
+          <p class="sub" id="sub">Ich habe Hunger auf richtige Ergebnisse.</p>
+        </div>
+      </div>
+
+      <div class="card" id="card">
+        <div class="meta">
+          <span id="progress">Aufgabe 1 von 10</span>
+          <span class="stars-count" title="Beim ersten Versuch richtig">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--star)" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
+            <span id="stars">0</span>
+          </span>
+        </div>
+        <div class="task" id="task" aria-live="polite"></div>
+        <div class="tries" id="tries" aria-hidden="true"><i></i><i></i><i></i></div>
+        <button type="button" class="hint-btn" id="hint-btn" aria-expanded="false" aria-controls="hint-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>
+          <span id="hint-label">Tipp</span>
+        </button>
+        <div class="hint-box" id="hint-box" hidden></div>
+        <div class="pad" id="pad">
+          <button type="button" data-key="1">1</button>
+          <button type="button" data-key="2">2</button>
+          <button type="button" data-key="3">3</button>
+          <button type="button" data-key="4">4</button>
+          <button type="button" data-key="5">5</button>
+          <button type="button" data-key="6">6</button>
+          <button type="button" data-key="7">7</button>
+          <button type="button" data-key="8">8</button>
+          <button type="button" data-key="9">9</button>
+          <button type="button" data-key="del" class="del" aria-label="Löschen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M17 9l-5 6M12 9l5 6"/></svg>
+          </button>
+          <button type="button" data-key="0">0</button>
+          <button type="button" data-key="ok" class="ok">Fertig!</button>
+        </div>
+      </div>
+
+      <div class="list-head">
+        <h2>Deine Liste</h2>
+        <span class="hint">Tippe eine offene Aufgabe an, um zu ihr zu springen.</span>
+      </div>
+      <div class="list" id="list"></div>
+    </section>
+  </div>
+</main>
+
+<div class="finish" id="finish" hidden>
+  <div class="finish-card" role="dialog" aria-modal="true" aria-labelledby="finish-title">
+    <h2 id="finish-title">Geschafft!</h2>
+    <p id="finish-text"></p>
+    <div class="result-stars" id="result-stars"></div>
+    <div class="finish-actions">
+      <button type="button" class="go" id="again">Neue Aufgaben-Liste</button>
+      <button type="button" class="ghost" id="practice" hidden>Die kniffligen nochmal üben</button>
+    </div>
+  </div>
+</div>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div id="bigtext" aria-hidden="true"><span></span></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var OPS = {
+    add: { sym: "+" }, sub: { sym: "−" }, mul: { sym: "·" }, div: { sym: ":" }
+  };
+  var KEY = "zahlo-settings-v1";
+  var settings = { ops: ["add", "sub"], min: 0, max: 20, rows: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], count: 10, level: "mid", sound: true, voice: true };
+  var tasks = [], cur = 0, input = "", streak = 0, locked = false, dirty = false, hintOpen = false;
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var mascot = $("mascot"), bubble = $("bubble"), card = $("card");
+
+  // ---------- Hilfen ----------
+  function rand(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function shuffle(arr) {
+    for (var i = arr.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
+    return arr;
+  }
+  function clampInt(v, lo, hi, dflt) {
+    v = parseInt(v, 10);
+    if (isNaN(v)) return dflt;
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  // ---------- Speichern ----------
+  var hadSaved = false;
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) { var o = JSON.parse(raw); if (o && typeof o === "object") { Object.assign(settings, o); hadSaved = true; } }
+    } catch (e) {}
+    sanitize();
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch (e) {} }
+  function sanitize() {
+    settings.ops = (Array.isArray(settings.ops) ? settings.ops : []).filter(function (o) { return OPS[o]; });
+    if (!settings.ops.length) settings.ops = ["add"];
+    settings.min = clampInt(settings.min, 0, 10000, 0);
+    settings.max = clampInt(settings.max, 1, 10000, 20);
+    if (settings.min > settings.max) { var t = settings.min; settings.min = settings.max; settings.max = t; }
+    if (settings.min === settings.max) settings.max = settings.min + 1;
+    settings.rows = (Array.isArray(settings.rows) ? settings.rows : []).map(Number).filter(function (r) { return r >= 1 && r <= 10; });
+    if (!settings.rows.length) settings.rows = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    if ([5, 10, 15, 20, 30].indexOf(Number(settings.count)) < 0) settings.count = 10;
+    settings.count = Number(settings.count);
+    settings.sound = settings.sound !== false;
+    settings.voice = settings.voice !== false;
+    if (["easy", "mid", "hard"].indexOf(settings.level) < 0) settings.level = "mid";
+  }
+
+  // ---------- Aufgaben erzeugen ----------
+  // Zehnerübergang: Bei Plus gibt es an einer Stelle einen Übertrag, bei Minus muss man an einer Stelle "borgen".
+  function hasCarry(a, b) {
+    while (a > 0 || b > 0) { if (a % 10 + b % 10 >= 10) return true; a = Math.floor(a / 10); b = Math.floor(b / 10); }
+    return false;
+  }
+  function hasBorrow(a, b) {
+    while (b > 0) { if (a % 10 < b % 10) return true; a = Math.floor(a / 10); b = Math.floor(b / 10); }
+    return false;
+  }
+  function makeTask(op, s) {
+    var a, b, i, fb = null;
+    var lvl = s.level === "mid" ? (Math.random() < 0.5 ? "easy" : "hard") : s.level;
+    if (op === "add") {
+      for (i = 0; i < 400; i++) {
+        a = rand(s.min, s.max); b = rand(s.min, s.max);
+        if (a + b > s.max) continue;
+        if (!fb) fb = [a, b];
+        if ((a === 0 || b === 0) && Math.random() < 0.9) continue;
+        if (hasCarry(a, b) !== (lvl === "hard")) continue;
+        return { a: a, b: b, op: op, ans: a + b };
+      }
+      if (fb) { a = fb[0]; b = fb[1]; } else { a = rand(0, s.max); b = rand(0, s.max - a); }
+      return { a: a, b: b, op: op, ans: a + b };
+    }
+    if (op === "sub") {
+      for (i = 0; i < 400; i++) {
+        a = rand(s.min, s.max); b = rand(s.min, s.max);
+        if (b > a) { var t = a; a = b; b = t; }
+        if (!fb) fb = [a, b];
+        if ((b === 0 || a === b) && Math.random() < 0.9) continue;
+        if (hasBorrow(a, b) !== (lvl === "hard")) continue;
+        return { a: a, b: b, op: op, ans: a - b };
+      }
+      return { a: fb[0], b: fb[1], op: op, ans: fb[0] - fb[1] };
+    }
+    var r = pick(s.rows), k = rand(1, 10);
+    if (op === "mul") {
+      if (r !== 1 && k === 1 && Math.random() < 0.6) k = rand(2, 10);
+      return Math.random() < 0.5 ? { a: r, b: k, op: op, ans: r * k } : { a: k, b: r, op: op, ans: r * k };
+    }
+    return { a: r * k, b: r, op: "div", ans: k };
+  }
+
+  function buildList(n) {
+    var ops = [], seen = {}, i;
+    for (i = 0; i < n; i++) ops.push(settings.ops[i % settings.ops.length]);
+    shuffle(ops);
+    return ops.map(function (op) {
+      var t;
+      for (var k = 0; k < 40; k++) {
+        t = makeTask(op, settings);
+        var key = op + ":" + t.a + ":" + t.b;
+        if (!seen[key]) { seen[key] = 1; break; }
+      }
+      t.status = "open"; t.tries = 0; t.given = null;
+      return t;
+    });
+  }
+
+  // ---------- Tipps: ein Rechenweg ohne das Ergebnis ----------
+  function placeParts(n) {
+    var parts = [], place = 1;
+    while (n > 0) { var d = n % 10; if (d) parts.unshift(d * place); n = Math.floor(n / 10); place *= 10; }
+    return parts;
+  }
+  function hintFor(t) {
+    var a = t.a, b = t.b, steps = [], title = "", note = "", dots = null;
+    if (t.op === "add" || t.op === "sub") {
+      var add = t.op === "add", sym = add ? "+" : "−";
+      if (add && a + b <= 20) dots = { a: a, b: b };
+      if (!add && a <= 20) dots = { n: a, x: b };
+      if (b === 0) return { title: (add ? "Plus" : "Minus") + " 0 ändert gar nichts.", steps: [], dots: dots };
+      if (!add && a === b) return { title: "Du nimmst alles weg. Wie viel bleibt dann noch übrig?", steps: [], dots: dots };
+      var parts = placeParts(b), cur = a, S = [], crossed = false;
+      parts.forEach(function (p) {
+        var o = cur % 10;
+        if (p < 10 && o !== 0 && (add ? o + p > 10 : p > o)) {
+          crossed = true;
+          var x = add ? 10 - o : o, mid = add ? cur + x : cur - x, rest = p - x, end = add ? mid + rest : mid - rest;
+          S.push(cur + " " + sym + " " + x + " = " + mid);
+          S.push(mid + " " + sym + " " + rest + " = " + end);
+          cur = end;
+        } else {
+          var e = add ? cur + p : cur - p;
+          S.push(cur + " " + sym + " " + p + " = " + e);
+          cur = e;
+        }
+      });
+      if (S.length === 1) {
+        var p0 = parts[0], place = p0 >= 1000 ? 1000 : p0 >= 100 ? 100 : p0 >= 10 ? 10 : 1, d = p0 / place, seq = [a];
+        for (var i = 1; i < d; i++) seq.push(add ? a + i * place : a - i * place);
+        title = "Zähl in " + (place === 1 ? "Einer" : place + "er") + "-Schritten " + (add ? "weiter" : "zurück") + ", " + d + (d === 1 ? " Schritt:" : " Schritte:");
+        steps = [{ t: seq.join(" → ") + " → ", q: true }];
+      } else {
+        if (parts.length > 1) title = "Zerlege die " + b + " in " + parts.join(" + ") + " und rechne Schritt für Schritt:";
+        else title = add ? "Erst bis zur nächsten Zehnerzahl, dann den Rest:" : "Erst runter bis zur Zehnerzahl, dann den Rest:";
+        if (parts.length > 1 && crossed) note = "Wenn du über einen Zehner springst, mach einen Halt bei der Zehnerzahl.";
+        steps = S.map(function (s, idx) {
+          return idx === S.length - 1 ? { t: s.replace(/= \S+$/, "= "), q: true } : { t: s };
+        });
+      }
+      return { title: title, steps: steps, dots: dots, note: note };
+    }
+    if (t.op === "mul") {
+      var lo = Math.min(a, b), hi = Math.max(a, b), k, r;
+      if (lo === 1) return { title: "Mal 1: Die andere Zahl bleibt genau so, wie sie ist.", steps: [] };
+      if (hi === 10) return { title: "Mal 10: Hänge an die " + lo + " einfach eine 0 dran.", steps: [] };
+      if (lo === 2) return { title: "Mal 2 heißt verdoppeln:", steps: [{ t: hi + " + " + hi + " = ", q: true }] };
+      if (lo <= 4) {
+        var sum = hi, S2 = [];
+        for (var j = 1; j < lo; j++) { S2.push(j === lo - 1 ? { t: sum + " + " + hi + " = ", q: true } : { t: sum + " + " + hi + " = " + (sum + hi) }); sum += hi; }
+        return { title: "Rechne " + lo + "-mal die " + hi + " zusammen:", steps: S2 };
+      }
+      if (lo === 5) return { title: "5 mal ist die Hälfte von 10 mal:", steps: [{ t: "10 · " + hi + " = " + (10 * hi) }, { t: "Die Hälfte von " + (10 * hi) + " = ", q: true }] };
+      if (hi === 9) return { title: "9 mal ist einmal weniger als 10 mal:", steps: [{ t: "10 · " + lo + " = " + (10 * lo) }, { t: (10 * lo) + " − " + lo + " = ", q: true }] };
+      k = hi; r = lo;
+      return {
+        title: "Teile die " + k + " in 5 + " + (k - 5) + ":",
+        steps: [{ t: "5 · " + r + " = " + (5 * r) }, { t: (k - 5) + " · " + r + " = " + ((k - 5) * r) }, { t: (5 * r) + " + " + ((k - 5) * r) + " = ", q: true }]
+      };
+    }
+    // Geteilt
+    if (b === 1) return { title: "Durch 1 geteilt bleibt die Zahl gleich.", steps: [] };
+    if (a === b) return { title: "Wie oft passt die " + b + " in die " + a + "?", steps: [] };
+    var shown = [], n = Math.min(3, t.ans - 1);
+    for (var m = 1; m <= n; m++) shown.push(m * b);
+    return {
+      title: "Frag dich: Welche Zahl mal " + b + " ergibt " + a + "?",
+      steps: [{ t: "? · " + b + " = " + a }, { t: shown.join(", ") + " … " + a }],
+      note: "Zähl in " + b + "er-Schritten bis " + a + ". Wie viele Schritte waren das?"
+    };
+  }
+
+  function renderHint() {
+    var t = tasks[cur], btn = $("hint-btn"), box = $("hint-box");
+    var can = !!t && t.status === "open";
+    btn.hidden = !can;
+    if (!can) hintOpen = false;
+    btn.setAttribute("aria-expanded", hintOpen ? "true" : "false");
+    $("hint-label").textContent = hintOpen ? "Tipp ausblenden" : "Tipp";
+    box.hidden = !hintOpen;
+    if (!hintOpen) return;
+    var h = hintFor(t);
+    box.textContent = "";
+    var p = document.createElement("p"); p.className = "hint-title"; p.textContent = h.title; box.appendChild(p);
+    if (h.steps.length) {
+      var ol = document.createElement("ul"); ol.className = "hint-steps";
+      h.steps.forEach(function (s) {
+        var li = document.createElement("li"); li.textContent = s.t;
+        if (s.q) { var q = document.createElement("span"); q.className = "q"; q.textContent = "?"; li.appendChild(q); }
+        ol.appendChild(li);
+      });
+      box.appendChild(ol);
+    }
+    if (h.dots) {
+      var wrap = document.createElement("div"); wrap.className = "dots"; wrap.setAttribute("aria-hidden", "true");
+      var classes = [];
+      if (h.dots.n !== undefined) { for (var i = 0; i < h.dots.n; i++) classes.push(i >= h.dots.n - h.dots.x ? "dot x" : "dot"); }
+      else { for (var j = 0; j < h.dots.a; j++) classes.push("dot"); for (var k = 0; k < h.dots.b; k++) classes.push("dot b"); }
+      for (var r = 0; r < classes.length; r += 10) {
+        var row = document.createElement("div"); row.className = "dot-row";
+        for (var f = r; f < Math.min(r + 10, classes.length); f += 5) {
+          var five = document.createElement("div"); five.className = "dot-five";
+          for (var c = f; c < Math.min(f + 5, r + 10, classes.length); c++) { var d = document.createElement("span"); d.className = classes[c]; five.appendChild(d); }
+          row.appendChild(five);
+        }
+        wrap.appendChild(row);
+      }
+      box.appendChild(wrap);
+      var dn = document.createElement("p"); dn.className = "hint-note";
+      dn.textContent = h.dots.n !== undefined ? "Die durchgestrichenen Punkte sind weg. Zähl die übrigen." : "Zähl alle Punkte zusammen.";
+      box.appendChild(dn);
+    }
+    if (h.note) { var no = document.createElement("p"); no.className = "hint-note"; no.textContent = h.note; box.appendChild(no); }
+  }
+
+  function startList(list, intro) {
+    tasks = list; cur = 0; input = ""; streak = 0; locked = false; hintOpen = false;
+    $("finish").hidden = true;
+    setMood("idle");
+    render();
+    if (intro) say(intro[0], intro[1]);
+  }
+
+  function generate() {
+    dirty = false; renderSettings();
+    startList(buildList(settings.count), pick([
+      ["Neue Aufgaben!", "Ich hab schon Bauchgrummeln. Los geht's!"],
+      ["Frisches Rechenfutter!", "Tipp die Zahl ein und drück auf Fertig."],
+      ["Hunger! Hunger!", "Füttere mich mit richtigen Ergebnissen."]
+    ]));
+    if (window.innerWidth < 860) $("settings").open = false;
+  }
+
+  // ---------- Anzeige ----------
+  function render() {
+    var t = tasks[cur];
+    var taskEl = $("task");
+    taskEl.textContent = "";
+    if (t) {
+      var parts = [[String(t.a), "num"], [OPS[t.op].sym, "op-sym"], [String(t.b), "num"], ["=", "op-sym"]];
+      parts.forEach(function (p) { var s = document.createElement("span"); s.textContent = p[0]; s.className = p[1]; taskEl.appendChild(s); });
+      var ans = document.createElement("span");
+      ans.id = "answer";
+      ans.className = "answer";
+      if (t.status === "miss") { ans.textContent = t.ans; ans.classList.add("reveal"); }
+      else if (t.status === "ok" || t.status === "late") { ans.textContent = t.ans; ans.classList.add("ok"); }
+      else if (input === "") { ans.textContent = "?"; ans.classList.add("empty"); }
+      else { ans.textContent = input; }
+      taskEl.appendChild(ans);
+    }
+    var tries = $("tries").children;
+    for (var i = 0; i < tries.length; i++) tries[i].classList.toggle("used", t ? i < (t.status === "open" ? t.tries : 0) : false);
+
+    $("progress").textContent = "Aufgabe " + (cur + 1) + " von " + tasks.length;
+    $("stars").textContent = tasks.filter(function (x) { return x.status === "ok"; }).length;
+
+    var list = $("list");
+    list.textContent = "";
+    tasks.forEach(function (x, idx) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "item " + (x.status !== "open" ? x.status : "") + (idx === cur && x.status === "open" ? " current" : "");
+      b.textContent = x.a + " " + OPS[x.op].sym + " " + x.b + " = " + (x.status === "open" ? "…" : x.ans);
+      b.disabled = x.status !== "open";
+      b.dataset.idx = idx;
+      list.appendChild(b);
+    });
+    renderHint();
+  }
+
+  function renderSettings() {
+    document.querySelectorAll("#ops .op").forEach(function (b) {
+      b.setAttribute("aria-pressed", settings.ops.indexOf(b.dataset.op) >= 0 ? "true" : "false");
+    });
+    var hasAS = settings.ops.indexOf("add") >= 0 || settings.ops.indexOf("sub") >= 0;
+    var hasMD = settings.ops.indexOf("mul") >= 0 || settings.ops.indexOf("div") >= 0;
+    $("range-group").hidden = !hasAS;
+    $("rows-group").hidden = !hasMD;
+    document.querySelectorAll("#range-chips .chip").forEach(function (b) {
+      b.setAttribute("aria-pressed", settings.min === 0 && settings.max === Number(b.dataset.max) ? "true" : "false");
+    });
+    document.querySelectorAll("#levels .chip").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.dataset.level === settings.level ? "true" : "false");
+    });
+    var ex = settings.max <= 10 ? { easy: "3 + 4 oder 9 − 5", hard: "7 + 3 oder 10 − 4" }
+      : settings.max <= 20 ? { easy: "12 + 5 oder 17 − 4", hard: "8 + 7 oder 15 − 9" }
+      : { easy: "34 + 25 oder 58 − 23", hard: "38 + 47 oder 62 − 38" };
+    $("level-hint").textContent = settings.level === "easy" ? "Ohne Zehnerübergang, zum Beispiel " + ex.easy + "."
+      : settings.level === "hard" ? "Immer mit Zehnerübergang, zum Beispiel " + ex.hard + "."
+      : "Gemischt: die Hälfte mit, die Hälfte ohne Zehnerübergang.";
+    if (document.activeElement !== $("min")) $("min").value = settings.min;
+    if (document.activeElement !== $("max")) $("max").value = settings.max;
+    var rows = $("rows");
+    if (!rows.children.length) {
+      for (var r = 1; r <= 10; r++) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "chip"; b.dataset.row = r; b.textContent = r + "er";
+        rows.appendChild(b);
+      }
+      var all = document.createElement("button");
+      all.type = "button"; all.className = "chip"; all.dataset.row = "all"; all.textContent = "alle";
+      rows.appendChild(all);
+    }
+    rows.querySelectorAll(".chip").forEach(function (b) {
+      if (b.dataset.row === "all") b.setAttribute("aria-pressed", settings.rows.length === 10 ? "true" : "false");
+      else b.setAttribute("aria-pressed", settings.rows.indexOf(Number(b.dataset.row)) >= 0 ? "true" : "false");
+    });
+    document.querySelectorAll("#counts .chip").forEach(function (b) {
+      b.setAttribute("aria-pressed", Number(b.dataset.count) === settings.count ? "true" : "false");
+    });
+    $("generate").classList.toggle("dirty", dirty);
+    $("dirty-note").hidden = !dirty;
+    var sb = $("sound");
+    sb.setAttribute("aria-pressed", settings.sound ? "true" : "false");
+    $("sound-label").textContent = settings.sound ? "Ton an" : "Ton aus";
+    var vb = $("voice");
+    vb.hidden = !hasSpeech;
+    vb.setAttribute("aria-pressed", settings.voice ? "true" : "false");
+    $("voice-label").textContent = settings.voice ? "Stimme an" : "Stimme aus";
+  }
+
+  function changed() { sanitize(); save(); dirty = true; renderSettings(); }
+
+  // ---------- Zahlo ----------
+  var moodTimer = null;
+  function setMood(m, backAfter) {
+    mascot.dataset.mood = m;
+    clearTimeout(moodTimer);
+    if (backAfter) moodTimer = setTimeout(function () { mascot.dataset.mood = "idle"; }, backAfter);
+  }
+  var ANIMS = ["a-jump", "a-flip", "a-dance", "a-wobble", "a-squash", "a-spin", "a-tilt", "a-hop"];
+  function animate(name) {
+    ANIMS.forEach(function (c) { mascot.classList.remove(c); });
+    void mascot.offsetWidth;
+    mascot.classList.add("a-" + name);
+  }
+  mascot.addEventListener("animationend", function (e) {
+    if (e.target === mascot) ANIMS.forEach(function (c) { mascot.classList.remove(c); });
+  });
+  function say(main, sub) {
+    $("say").textContent = main;
+    $("sub").textContent = sub || "";
+    bubble.classList.remove("pop"); void bubble.offsetWidth; bubble.classList.add("pop");
+    speak(main + (sub ? " " + sub : ""));
+  }
+
+  // ---------- Stimme ----------
+  var hasSpeech = "speechSynthesis" in window && typeof window.SpeechSynthesisUtterance === "function";
+  var deVoice = null, talkTimer = null, userActed = false;
+  function pickVoice() {
+    if (!hasSpeech) return;
+    try {
+      var vs = window.speechSynthesis.getVoices() || [];
+      var de = vs.filter(function (v) { return /^de/i.test(v.lang); });
+      deVoice = de.filter(function (v) { return /anna|katja|hedda|petra|marlene|vicki|female|google/i.test(v.name); })[0] || de[0] || null;
+    } catch (e) {}
+  }
+  if (hasSpeech) {
+    pickVoice();
+    try { window.speechSynthesis.addEventListener("voiceschanged", pickVoice); } catch (e) {}
+  }
+  function talk(on) { mascot.classList.toggle("talking", !!on); }
+  function fakeTalk(text) {
+    clearTimeout(talkTimer);
+    talk(true);
+    talkTimer = setTimeout(function () { talk(false); }, Math.min(2600, 300 + text.length * 45));
+  }
+  function speak(text) {
+    if (!settings.voice || !hasSpeech || !userActed) { fakeTalk(text); return; }
+    try {
+      var synth = window.speechSynthesis;
+      synth.cancel();
+      var u = new SpeechSynthesisUtterance(text.replace(/−/g, " minus ").replace(/·/g, " mal ").replace(/…/g, "."));
+      u.lang = "de-DE";
+      if (deVoice) u.voice = deVoice;
+      u.pitch = 1.6;
+      u.rate = 1.05;
+      u.onstart = function () { clearTimeout(talkTimer); talk(true); };
+      u.onend = u.onerror = function () { talk(false); };
+      synth.speak(u);
+      fakeTalk(text);
+    } catch (e) { fakeTalk(text); }
+  }
+  function stopSpeaking() { try { if (hasSpeech) window.speechSynthesis.cancel(); } catch (e) {} talk(false); }
+
+  // ---------- Töne ----------
+  var ac = null;
+  function audio() {
+    if (!settings.sound) return null;
+    try {
+      if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === "suspended") ac.resume();
+    } catch (e) { ac = null; }
+    return ac;
+  }
+  function tone(freq, start, dur, type, vol, freqEnd) {
+    var c = audio(); if (!c) return;
+    var t0 = c.currentTime + start;
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = type || "triangle";
+    o.frequency.setValueAtTime(freq, t0);
+    if (freqEnd) o.frequency.exponentialRampToValueAtTime(freqEnd, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.2, t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+  var sounds = {
+    chomp: function () { tone(220, 0, 0.08, "square", 0.12, 110); tone(200, 0.1, 0.08, "square", 0.12, 100); },
+    yay: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, i * 0.08, 0.22, "triangle", 0.2); }); },
+    yippie: function () { tone(400, 0, 0.18, "sine", 0.2, 900); tone(600, 0.16, 0.25, "sine", 0.2, 1400); },
+    fanfare: function () { [392, 523, 659, 784, 659, 784, 1047].forEach(function (f, i) { tone(f, i * 0.09, i === 6 ? 0.5 : 0.18, "square", 0.08); }); },
+    boing: function () { tone(520, 0, 0.45, "sine", 0.25, 90); tone(260, 0, 0.45, "triangle", 0.1, 60); },
+    quak: function () { tone(330, 0, 0.12, "sawtooth", 0.1, 180); tone(300, 0.15, 0.18, "sawtooth", 0.1, 150); },
+    pups: function () {
+      var c = audio(); if (!c) return;
+      var dur = 0.6, t0 = c.currentTime;
+      var buf = c.createBuffer(1, Math.floor(c.sampleRate * dur), c.sampleRate), d = buf.getChannelData(0);
+      for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      var src = c.createBufferSource(); src.buffer = buf;
+      var lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.setValueAtTime(500, t0); lp.frequency.exponentialRampToValueAtTime(180, t0 + dur);
+      var g = c.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.9, t0 + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      var lfo = c.createOscillator(), lg = c.createGain(); lfo.type = "square"; lfo.frequency.setValueAtTime(34, t0); lfo.frequency.linearRampToValueAtTime(18, t0 + dur); lg.gain.value = 0.45;
+      lfo.connect(lg); lg.connect(g.gain);
+      src.connect(lp); lp.connect(g); g.connect(c.destination);
+      src.start(t0); src.stop(t0 + dur); lfo.start(t0); lfo.stop(t0 + dur);
+      tone(95, 0, dur, "sawtooth", 0.08, 55);
+    }
+  };
+  function play(name) { if (settings.sound) try { sounds[name](); } catch (e) {} }
+
+  // ---------- Konfetti ----------
+  var cv = $("confetti"), cx = cv.getContext("2d"), parts = [], raf = 0;
+  var COLORS = ["#ff6b35", "#22b0a0", "#ffbb1a", "#ff7a95", "#4c8dff", "#7bd65a"];
+  function sizeCanvas() {
+    var dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr);
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", sizeCanvas); sizeCanvas();
+  function burst(x, y, n, withDigits) {
+    if (reduceMotion) return;
+    for (var i = 0; i < n; i++) {
+      var ang = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.3;
+      var sp = 5 + Math.random() * 9;
+      var kind = Math.random();
+      parts.push({
+        x: x, y: y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
+        r: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.4,
+        s: 6 + Math.random() * 7, c: pick(COLORS), life: 0, max: 90 + Math.random() * 50,
+        k: withDigits && kind < 0.25 ? "digit" : kind < 0.45 ? "star" : kind < 0.6 ? "dot" : "rect",
+        d: String(rand(0, 9))
+      });
+    }
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
+  function star(ctx, r) {
+    ctx.beginPath();
+    for (var i = 0; i < 10; i++) { var a = i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? r * 0.45 : r; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+    ctx.closePath(); ctx.fill();
+  }
+  function tick() {
+    cx.clearRect(0, 0, innerWidth, innerHeight);
+    parts = parts.filter(function (p) { return p.life < p.max && p.y < innerHeight + 40; });
+    parts.forEach(function (p) {
+      p.life++; p.vy += 0.28; p.vx *= 0.985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r);
+      cx.globalAlpha = Math.max(0, 1 - p.life / p.max);
+      cx.fillStyle = p.c;
+      if (p.k === "rect") cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+      else if (p.k === "dot") { cx.beginPath(); cx.arc(0, 0, p.s / 2.4, 0, Math.PI * 2); cx.fill(); }
+      else if (p.k === "star") star(cx, p.s * 0.8);
+      else { cx.font = "800 " + (p.s * 2.4) + "px 'Baloo 2', sans-serif"; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText(p.d, 0, 0); }
+      cx.restore();
+    });
+    raf = parts.length ? requestAnimationFrame(tick) : 0;
+    if (!raf) cx.clearRect(0, 0, innerWidth, innerHeight);
+  }
+  function burstFromMascot(n) {
+    var r = mascot.getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height * 0.4, n, true);
+  }
+
+  // ---------- Weitere Effekte ----------
+  var STAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--star)" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
+  function restartClass(el, cls, ms) {
+    if (!el) return;
+    el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+    if (ms) setTimeout(function () { el.classList.remove(cls); }, ms);
+  }
+  function plusStar() {
+    if (reduceMotion) return;
+    var a = $("answer"); if (!a) return;
+    var r = a.getBoundingClientRect();
+    var el = document.createElement("div");
+    el.className = "plus";
+    el.innerHTML = STAR_SVG + "<span>+1</span>";
+    el.style.left = (r.left + r.width / 2) + "px";
+    el.style.top = (r.top - 10) + "px";
+    document.body.appendChild(el);
+    setTimeout(function () { el.remove(); }, 1150);
+  }
+  function bigText(text) {
+    var s = $("bigtext").firstElementChild;
+    s.textContent = text;
+    restartClass(s, "show", 1450);
+  }
+  function dizzy() {
+    if (reduceMotion) return;
+    mascot.classList.add("dizzy-on");
+    setTimeout(function () { mascot.classList.remove("dizzy-on"); }, 1800);
+  }
+  function puffs() {
+    if (reduceMotion) return;
+    for (var i = 0; i < 7; i++) {
+      (function (i) {
+        setTimeout(function () {
+          var p = document.createElement("span");
+          var size = 24 + Math.random() * 26;
+          p.className = "puff";
+          p.style.width = p.style.height = size + "px";
+          p.style.left = (15 + Math.random() * 60) + "%";
+          p.style.setProperty("--dx", ((Math.random() - 0.5) * 70) + "px");
+          mascot.appendChild(p);
+          setTimeout(function () { p.remove(); }, 1400);
+        }, i * 90);
+      })(i);
+    }
+  }
+  function lookAt(x, y) {
+    var r = mascot.getBoundingClientRect();
+    var dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height * 0.42);
+    var d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 160) * 6;
+    $("pupils").style.transform = "translate(" + (dx / d * k).toFixed(1) + "px," + (dy / d * k).toFixed(1) + "px)";
+  }
+  function lookAtEl(el) {
+    if (!el) return;
+    var r = el.getBoundingClientRect();
+    lookAt(r.left + r.width / 2, r.top + r.height / 2);
+  }
+
+  // ---------- Die fliegende Zahl ----------
+  function flyToMouth(text, done) {
+    var ans = $("answer");
+    if (reduceMotion || !ans) { done(); return; }
+    var from = ans.getBoundingClientRect(), to = mascot.getBoundingClientRect();
+    var el = document.createElement("div");
+    el.className = "flyer"; el.textContent = text;
+    el.style.left = from.left + "px"; el.style.top = from.top + "px";
+    el.style.width = from.width + "px"; el.style.height = from.height + "px";
+    document.body.appendChild(el);
+    var dx = to.left + to.width / 2 - (from.left + from.width / 2);
+    var dy = to.top + to.height * 0.62 - (from.top + from.height / 2);
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        el.style.transform = "translate(" + dx + "px," + dy + "px) scale(.2) rotate(-25deg)";
+        el.style.opacity = "0.3";
+      });
+    });
+    setTimeout(function () { el.remove(); done(); }, 470);
+  }
+
+  // ---------- Sprüche ----------
+  var YAY = [
+    ["Mampf! Richtig!", "Lecker, das war genau die richtige Zahl."],
+    ["Du Rechen-Rakete!", "Zack, richtig."],
+    ["Volltreffer!", "Zahlo tanzt vor Freude."],
+    ["Mathe-Magie!", "Wie hast du das so schnell gemacht?"],
+    ["Richtig! High five!", "Meine Hand ist ein bisschen glibberig, sorry."],
+    ["Superschlau!", "Mein Bauch sagt: Mehr davon!"],
+    ["Das sitzt!", "Richtig gerechnet."],
+    ["Jippie!", "Das schmeckt nach Erdbeer-Zahlen."],
+    ["Hammer!", "Ich mach gleich einen Salto."]
+  ];
+  var NOPE = [
+    ["Pffft! Ein Pups-Ergebnis.", ""],
+    ["Huch! Das schmeckt komisch.", ""],
+    ["Boing! Probier's nochmal.", ""],
+    ["Zahlo ist ganz verwirrt…", ""],
+    ["Ups, ein Zahlenkobold war das!", ""],
+    ["Oh-oh, mein Bauch grummelt.", ""],
+    ["Quak! Das war die Frosch-Zahl.", ""]
+  ];
+
+  // ---------- Prüfen ----------
+  function press(k) {
+    if (locked || !tasks[cur] || !$("finish").hidden) return;
+    if (k === "del") { input = input.slice(0, -1); render(); return; }
+    if (k === "ok") { check(); return; }
+    if (input.length >= 5) return;
+    if (input === "0") input = "";
+    input += k;
+    audio();
+    tone(700 + Number(k) * 40, 0, 0.05, "sine", 0.06);
+    render();
+    var an = $("answer"); if (an) { an.classList.add("bump"); lookAtEl(an); }
+  }
+
+  function check() {
+    var t = tasks[cur];
+    if (!t || t.status !== "open") return;
+    if (input === "") { say("Erst eine Zahl eintippen!", "Dann drück auf Fertig."); animate("squash"); return; }
+    var v = parseInt(input, 10);
+    t.tries++;
+    if (v === t.ans) right(t); else wrong(t, v);
+  }
+
+  function right(t) {
+    locked = true;
+    var first = t.tries === 1;
+    t.status = first ? "ok" : "late";
+    streak = first ? streak + 1 : 0;
+    var shown = input;
+    if (first) plusStar();
+    restartClass(card, "glow", 950);
+    setMood("hungry");
+    play("chomp");
+    flyToMouth(shown, function () {
+      setMood("happy", 1500);
+      var big = streak > 0 && (streak === 3 || streak % 5 === 0);
+      if (big) {
+        animate("flip");
+        play("fanfare");
+        burstFromMascot(170);
+        if (!reduceMotion) setTimeout(function () { burst(innerWidth * 0.15, innerHeight * 0.5, 70, false); burst(innerWidth * 0.85, innerHeight * 0.5, 70, false); }, 250);
+        bigText(streak + "er-Serie!");
+        say(streak + " richtig hintereinander!", "Serie! Zahlo macht einen Salto.");
+      } else {
+        animate(pick(["jump", "dance", "jump", "flip"]));
+        play(pick(["yay", "yippie"]));
+        burstFromMascot(80);
+        var p = pick(YAY);
+        say(p[0], first ? p[1] : "Beim " + t.tries + ". Versuch geschafft. Dranbleiben lohnt sich!");
+      }
+      if (!reduceMotion) restartClass($("pad"), "wave", 900);
+      input = "";
+      render();
+      var a = $("answer"); if (a) a.className = "answer ok";
+      setTimeout(next, 1250);
+    });
+  }
+
+  function wrong(t, v) {
+    streak = 0;
+    card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+    var a = $("answer"); if (a) a.className = "answer bad";
+    if (t.tries >= 3) {
+      locked = true;
+      t.status = "miss";
+      setMood("oops", 2200);
+      animate("spin");
+      dizzy();
+      play("boing");
+      say("Das war knifflig!", "Die Lösung ist " + t.ans + ". Die merken wir uns.");
+      setTimeout(function () { input = ""; render(); }, 600);
+      setTimeout(next, 2800);
+      return;
+    }
+    setMood("oops", 1500);
+    var p = pick(NOPE);
+    var fx = p[0].indexOf("Pups") >= 0 ? ["wobble", "pups"] : p[0].indexOf("Quak") >= 0 ? ["squash", "quak"] : pick([["wobble", "boing"], ["spin", "boing"], ["squash", "quak"], ["wobble", "pups"]]);
+    animate(fx[0]);
+    play(fx[1]);
+    if (fx[1] === "pups") puffs();
+    if (fx[0] === "spin" || fx[0] === "wobble" && fx[1] === "boing") dizzy();
+    var hint = v > t.ans ? "Tipp: Deine Zahl ist zu groß." : "Tipp: Deine Zahl ist zu klein.";
+    say(p[0], hint + (t.tries === 2 ? " Noch ein Versuch!" + (hintOpen ? "" : " Der Tipp-Knopf hilft dir.") : " Nochmal!"));
+    setTimeout(function () { input = ""; render(); }, 650);
+  }
+
+  function next() {
+    locked = false; input = ""; hintOpen = false;
+    var n = tasks.length;
+    for (var i = 1; i <= n; i++) {
+      var idx = (cur + i) % n;
+      if (tasks[idx].status === "open") { cur = idx; render(); return; }
+    }
+    render();
+    finish();
+  }
+
+  function finish() {
+    var n = tasks.length;
+    var ok = tasks.filter(function (t) { return t.status === "ok"; }).length;
+    var notOk = tasks.filter(function (t) { return t.status !== "ok"; });
+    var title, text;
+    if (ok === n) { title = "Alles richtig! Zahlo ist pappsatt."; text = "Alle " + n + " Aufgaben gleich beim ersten Versuch. Wow!"; }
+    else if (ok / n >= 0.7) { title = "Super gemacht!"; text = ok + " von " + n + " Aufgaben gleich beim ersten Versuch richtig."; }
+    else { title = "Gut geübt!"; text = ok + " von " + n + " gleich richtig. Mit jeder Liste wirst du schneller."; }
+    $("finish-title").textContent = title;
+    $("finish-text").textContent = text;
+    var rs = $("result-stars"); rs.textContent = "";
+    tasks.forEach(function (t) {
+      var col = t.status === "ok" ? "var(--star)" : t.status === "late" ? "var(--late)" : "var(--line)";
+      rs.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="' + col + '" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>');
+    });
+    $("practice").hidden = notOk.length === 0;
+    $("finish").hidden = false;
+    setMood("happy");
+    animate("dance");
+    play("fanfare");
+    burst(innerWidth / 2, innerHeight * 0.45, 220, true);
+    for (var fw = 1; fw <= 6; fw++) {
+      setTimeout(function () {
+        burst(innerWidth * (0.15 + Math.random() * 0.7), innerHeight * (0.25 + Math.random() * 0.4), 70, Math.random() < 0.5);
+        play("chomp");
+      }, fw * 330);
+    }
+    say(title, "");
+    $("again").focus();
+  }
+
+  function practiceMisses() {
+    var list = tasks.filter(function (t) { return t.status !== "ok"; }).map(function (t) {
+      return { a: t.a, b: t.b, op: t.op, ans: t.ans, status: "open", tries: 0, given: null };
+    });
+    startList(shuffle(list), ["Nochmal die kniffligen!", "Diesmal klappt's bestimmt."]);
+  }
+
+  // ---------- Ereignisse ----------
+  $("pad").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (b) press(b.dataset.key);
+  });
+  $("list").addEventListener("click", function (e) {
+    var b = e.target.closest(".item"); if (!b || b.disabled || locked) return;
+    cur = Number(b.dataset.idx); input = ""; hintOpen = false; render();
+    say("Okay, diese hier!", "");
+  });
+  $("hint-btn").addEventListener("click", function () {
+    if (locked) return;
+    hintOpen = !hintOpen;
+    render();
+    if (hintOpen) {
+      setMood("happy", 1000); animate("squash"); play("yippie");
+      say(pick(["Ich zeig dir einen Trick!", "Psst, hier ist ein Geheimweg!", "Zahlo flüstert dir was zu…"]), "Das Ergebnis findest du aber selbst.");
+    }
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.target.closest && e.target.closest("input, textarea, select")) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!$("finish").hidden) return;
+    if (/^[0-9]$/.test(e.key)) { press(e.key); e.preventDefault(); }
+    else if (e.key === "Backspace") { press("del"); e.preventDefault(); }
+    else if (e.key === "Enter" && !(e.target.closest && e.target.closest("button"))) { press("ok"); e.preventDefault(); }
+  });
+
+  $("ops").addEventListener("click", function (e) {
+    var b = e.target.closest(".op"); if (!b) return;
+    var op = b.dataset.op, i = settings.ops.indexOf(op);
+    if (i >= 0) {
+      if (settings.ops.length === 1) { say("Eine Rechenart brauch ich!", "Sonst hab ich nichts zu futtern."); animate("squash"); return; }
+      settings.ops.splice(i, 1);
+    } else settings.ops.push(op);
+    changed();
+  });
+  $("range-chips").addEventListener("click", function (e) {
+    var b = e.target.closest(".chip"); if (!b) return;
+    settings.min = 0; settings.max = Number(b.dataset.max); changed();
+  });
+  ["min", "max"].forEach(function (id) {
+    $(id).addEventListener("change", function () {
+      settings.min = clampInt($("min").value, 0, 10000, settings.min);
+      settings.max = clampInt($("max").value, 1, 10000, settings.max);
+      changed();
+      $("min").value = settings.min; $("max").value = settings.max;
+    });
+  });
+  $("rows").addEventListener("click", function (e) {
+    var b = e.target.closest(".chip"); if (!b) return;
+    if (b.dataset.row === "all") settings.rows = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    else {
+      var r = Number(b.dataset.row), i = settings.rows.indexOf(r);
+      if (i >= 0) { if (settings.rows.length > 1) settings.rows.splice(i, 1); }
+      else settings.rows.push(r);
+      settings.rows.sort(function (a, c) { return a - c; });
+    }
+    changed();
+  });
+  $("levels").addEventListener("click", function (e) {
+    var b = e.target.closest(".chip"); if (!b) return;
+    settings.level = b.dataset.level; changed();
+  });
+  $("counts").addEventListener("click", function (e) {
+    var b = e.target.closest(".chip"); if (!b) return;
+    settings.count = Number(b.dataset.count); changed();
+  });
+  $("generate").addEventListener("click", function () { audio(); generate(); });
+  $("again").addEventListener("click", function () { generate(); });
+  $("practice").addEventListener("click", practiceMisses);
+  $("voice").addEventListener("click", function () {
+    settings.voice = !settings.voice; save(); renderSettings();
+    if (settings.voice) say("Hallo! Jetzt kann ich sprechen.", "");
+    else stopSpeaking();
+  });
+  bubble.addEventListener("click", function () {
+    speak($("say").textContent + " " + $("sub").textContent);
+  });
+  // Erst nach der ersten Berührung darf der Browser sprechen
+  ["pointerdown", "keydown"].forEach(function (ev) {
+    document.addEventListener(ev, function () { userActed = true; }, { capture: true });
+  });
+  // Zahlo schaut dem Finger oder der Maus nach
+  var lookRaf = 0;
+  document.addEventListener("pointermove", function (e) {
+    if (lookRaf) return;
+    lookRaf = requestAnimationFrame(function () { lookRaf = 0; lookAt(e.clientX, e.clientY); });
+  });
+  document.addEventListener("pointerdown", function (e) { lookAt(e.clientX, e.clientY); });
+  // Kleine Bewegungen, wenn gerade nichts passiert
+  setInterval(function () {
+    if (document.hidden || locked || reduceMotion || mascot.dataset.mood !== "idle" || !$("finish").hidden) return;
+    if (ANIMS.some(function (c) { return mascot.classList.contains(c); })) return;
+    if (Math.random() < 0.55) animate(pick(["tilt", "hop", "tilt"]));
+  }, 6000);
+  Array.prototype.forEach.call($("pad").children, function (b, i) { b.style.setProperty("--i", i); });
+  $("sound").addEventListener("click", function () {
+    settings.sound = !settings.sound; save(); renderSettings();
+    if (settings.sound) play("yippie");
+  });
+  mascot.addEventListener("click", function () {
+    if (locked) return;
+    setMood("happy", 900); animate(pick(["jump", "dance", "squash"])); play("quak");
+    say(pick(["Hihi, das kitzelt!", "Hey! Ich bin doch kein Knopf.", "Rechnen macht hungrig!"]), "");
+  });
+
+  // ---------- Start ----------
+  load();
+  if (hadSaved && window.innerWidth < 860) $("settings").open = false;
+  renderSettings();
+  startList(buildList(settings.count), null);
+})();
+</script>
+</body>
+</html>
